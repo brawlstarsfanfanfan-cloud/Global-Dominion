@@ -1,0 +1,29 @@
+GLOBAL DOMINION — BUILD THE APK WITH GITHUB ACTIONS
+
+This project already includes .github/workflows/build-apk.yml.
+You do NOT need Codemagic, a GitHub personal access token, or a separate APK-builder website.
+
+PHONE-ONLY STEPS
+1. Extract this ZIP on your phone.
+2. In your browser, sign in to https://github.com and create a NEW repository.
+   Name it global-dominion. Choose Public or Private; either works.
+   Do not add a README, license, or .gitignore during repository creation.
+3. Open the empty repository. Use Add file > Upload files.
+4. Upload ALL files and folders from the extracted project, including the hidden
+   .github folder and its workflows/build-apk.yml file.
+   If the phone upload page hides dot-folders, enable "Show hidden files" in your
+   file manager or use the browser's Desktop site mode.
+5. Commit the upload to the main branch.
+6. Open the repository's Actions tab. Choose "Build Android APK".
+   If the workflow has not started automatically, choose Run workflow.
+7. Open the completed successful run. Under Artifacts, download
+   global-dominion-debug-apk.
+8. Extract the downloaded artifact ZIP. It contains app-debug.apk.
+9. Tap app-debug.apk to install it on your Android phone.
+
+IMPORTANT
+- GitHub Actions builds the APK in the cloud. The APK is not included in this source ZIP.
+- The game itself works offline after installation.
+- This produces a debug APK for testing, not a Play Store release.
+- Never give a website your GitHub password or a token unless you have verified
+  that the service is trustworthy and truly needs it.
