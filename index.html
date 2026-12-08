@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#101c32"><title>Global Dominion</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0b1424;color:#edf3ff;font:15px system-ui,Arial}header{background:#101c32;padding:18px 16px;border-bottom:1px solid #2b3d58;position:sticky;top:0;z-index:2}h1{font-size:22px;margin:0}small,.muted{color:#aabbd2}.wrap{padding:14px;max-width:760px;margin:auto}.panel{background:#142238;border:1px solid #2c405d;border-radius:14px;padding:14px;margin:12px 0}.row{display:flex;justify-content:space-between;gap:12px;align-items:center}.pill{font-size:11px;padding:4px 8px;border-radius:20px;background:#1f493f;color:#9cf0c6}.map{width:100%;height:auto;background:#102b43;border-radius:10px;border:1px solid #38516d}.land{fill:#637f80;stroke:#a8c0aa;stroke-width:1.2}.country{cursor:pointer;stroke:#d9e8dc;stroke-width:1}.country.selected{fill:#d1a85d;stroke:#fff2cb;stroke-width:2.5}.stat{margin:12px 0}.bar{height:8px;background:#263a54;border-radius:10px;overflow:hidden}.bar i{display:block;height:100%;background:#56b993}.actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}button,select{background:#243a58;color:#fff;border:1px solid #49617e;border-radius:10px;padding:12px;font:inherit}button:active{transform:scale(.98)}button.primary{background:#2767ad;border-color:#4b91d6}.wide{width:100%;margin-top:8px}.news{line-height:1.5}.log{font-size:13px;border-bottom:1px solid #293d57;padding:8px 0}.switch{display:flex;gap:10px;align-items:center}input{accent-color:#5aa7ed}footer{text-align:center;color:#8da2bd;padding:20px;font-size:12px}
+</style></head>
+<body>
+<header><div class="row"><div><h1>🌍 GLOBAL DOMINION</h1><small>OFFLINE STRATEGY SIMULATOR · PROTOTYPE 1.0</small></div><span class="pill">NO UN</span></div></header>
+<main class="wrap">
+<section class="panel"><div class="row"><b id="date">8 DEC 2027</b><span class="muted" id="turn">TURN 1</span></div><p class="muted">Fictional geopolitical simulation. Resolve policy turns, manage national indicators and follow world events. No tactical combat simulation.</p></section>
+<section class="panel"><b>2D WORLD MAP</b><p class="muted">Tap a highlighted region to select a country.</p>
+<svg class="map" viewBox="0 0 360 190" role="img" aria-label="Illustrative world map">
+<rect width="360" height="190" fill="#102b43"/>
+<g class="land">
+<path d="M22 40 39 25 65 21 84 31 105 27 121 43 112 57 97 60 91 78 72 84 60 105 42 95 36 73 21 63Z"/>
+<path d="M85 105 105 111 117 131 111 151 100 177 88 164 83 143 73 124Z"/>
+<path d="M145 36 159 27 180 32 190 43 211 40 222 54 210 66 193 66 185 84 168 79 154 66 140 57Z"/>
+<path d="M155 83 181 77 201 91 198 116 185 142 169 147 155 124 146 101Z"/>
+<path d="M207 43 232 27 274 30 302 48 321 68 300 88 272 82 250 95 230 82 209 71Z"/>
+<path d="M274 119 292 110 310 124 303 144 281 149 265 137Z"/>
+</g>
+<g id="pins">
+<circle class="country selected" data-country="China" cx="279" cy="65" r="7" fill="#d1a85d"/>
+<circle class="country" data-country="United States" cx="80" cy="61" r="6" fill="#78a9dc"/>
+<circle class="country" data-country="Russia" cx="220" cy="44" r="6" fill="#78a9dc"/>
+<circle class="country" data-country="Germany" cx="179" cy="53" r="5" fill="#78a9dc"/>
+<circle class="country" data-country="India" cx="238" cy="103" r="5" fill="#78a9dc"/>
+<circle class="country" data-country="Brazil" cx="99" cy="137" r="5" fill="#78a9dc"/>
+<circle class="country" data-country="Japan" cx="312" cy="83" r="5" fill="#78a9dc"/>
+</g><g fill="#eaf2ff" font-size="8"><text x="43" y="115">N. AMERICA</text><text x="88" y="166">S. AMERICA</text><text x="151" y="18">EUROPE</text><text x="166" y="158">AFRICA</text><text x="266" y="107">ASIA</text><text x="282" y="160">OCEANIA</text></g></svg>
+<div class="row" style="margin-top:10px"><label for="country"><b>Playing as</b></label><select id="country"></select></div>
+</section>
+<section class="panel"><div class="row"><b>National dashboard</b><span class="pill" id="countryTag">CHINA</span></div><div id="stats"></div></section>
+<section class="panel"><b>Government policy</b><p class="muted">Choose one policy per turn.</p><div class="actions" id="policies"></div>
+<label class="switch" style="margin-top:14px"><input type="checkbox" id="noPeace"> No-peace mode (peace treaties disabled)</label>
+<label class="switch" style="margin-top:10px"><input type="checkbox" id="noUN" checked disabled> No United Nations</label>
+<button class="primary wide" id="resolve">▶ Resolve turn</button><button class="wide" id="reset">↻ New campaign</button></section>
+<section class="panel"><div class="row"><b>World news</b><span class="pill">SIMULATED</span></div><p class="news" id="news">A European border crisis has begun. Governments are monitoring developments.</p></section>
+<section class="panel"><b>Event history</b><div id="history"></div></section>
+</main><footer>GLOBAL DOMINION · OFFLINE PROTOTYPE 1.0<br>All events and statistics are fictional.</footer>
+<script>
+const countries=["China","United States","Russia","Germany","India","France","United Kingdom","Japan","Poland","Brazil","Canada","Turkey","Indonesia","Australia","South Africa","Mexico","South Korea","Saudi Arabia","Egypt","Ukraine","Italy","Spain","Nigeria","Argentina","Pakistan","Iran","Sweden","Norway","Netherlands","New Zealand"];
+const policies=["Diplomatic neutrality","Economic development","Build alliances","Territorial diplomacy","Increase readiness","International mediation"];
+const effects={"Diplomatic neutrality":[0,1,2,0,0],"Economic development":[4,2,0,-1,0],"Build alliances":[-1,1,4,0,0],"Territorial diplomacy":[-2,-1,3,0,0],"Increase readiness":[-2,0,0,4,0],"International mediation":[1,2,3,0,0]};
+let state;
+function fresh(){return {country:"China",turn:1,economy:95,stability:95,influence:85,readiness:90,territory:100,policy:policies[0],history:["Campaign started. A European border crisis is developing."],news:"A European border crisis has begun. Governments are monitoring developments.",noPeace:false}}
+function clamp(n){return Math.max(0,Math.min(100,n))}
+function save(){try{localStorage.setItem("gd-save",JSON.stringify(state))}catch(e){}}
+function render(){
+ document.getElementById("country").value=state.country;document.getElementById("countryTag").textContent=state.country.toUpperCase();document.getElementById("turn").textContent="TURN "+state.turn;
+ document.getElementById("date").textContent=new Date(Date.UTC(2027,11,7+state.turn)).toLocaleDateString("en-GB",{day:"2-digit",month:"short",year:"numeric",timeZone:"UTC"}).toUpperCase();
+ document.getElementById("noPeace").checked=state.noPeace;document.getElementById("news").textContent=state.news;
+ document.getElementById("stats").innerHTML=[["Economy",state.economy],["Stability",state.stability],["International influence",state.influence],["National readiness",state.readiness],["Territorial control",state.territory]].map(([n,v])=>`<div class="stat"><div class="row"><span>${n}</span><b>${v}/100</b></div><div class="bar"><i style="width:${v}%"></i></div></div>`).join("");
+ document.getElementById("history").innerHTML=state.history.slice(-10).reverse().map(x=>`<div class="log">${x}</div>`).join("");
+ document.querySelectorAll(".country").forEach(x=>x.classList.toggle("selected",x.dataset.country===state.country));
+ document.querySelectorAll("#policies button").forEach(x=>x.classList.toggle("primary",x.textContent===state.policy));
+}
+const sel=document.getElementById("country");countries.forEach(c=>{let o=document.createElement("option");o.value=c;o.textContent=c;sel.append(o)});
+document.getElementById("policies").innerHTML=policies.map(p=>`<button data-policy="${p}">${p}</button>`).join("");
+document.getElementById("policies").addEventListener("click",e=>{let p=e.target.dataset.policy;if(p){state.policy=p;render()}});
+sel.addEventListener("change",()=>{state.country=sel.value;render();save()});
+document.querySelectorAll(".country").forEach(x=>x.addEventListener("click",()=>{if(countries.includes(x.dataset.country)){state.country=x.dataset.country;render();save()}}));
+document.getElementById("noPeace").addEventListener("change",e=>{state.noPeace=e.target.checked;save()});
+document.getElementById("resolve").addEventListener("click",()=>{
+ let ef=effects[state.policy];["economy","stability","influence","readiness","territory"].forEach((k,i)=>state[k]=clamp(state[k]+ef[i]));
+ state.turn++;let events=["European governments continue security consultations as regional tensions persist.","Several countries announce new trade and diplomatic initiatives.","A regional economic dispute affects international markets.","Countries review their diplomatic partnerships and domestic priorities."];
+ state.news=state.country+" implements "+state.policy.toLowerCase()+". "+events[(state.turn-2)%events.length];
+ state.history.push("Turn "+state.turn+": "+state.country+" — "+state.policy+".",state.news);render();save();
+});
+document.getElementById("reset").addEventListener("click",()=>{if(confirm("Start a new campaign?")){state=fresh();render();save()}});
+try{state=JSON.parse(localStorage.getItem("gd-save"))||fresh()}catch(e){state=fresh()}
+render();save();
+</script></body></html>
